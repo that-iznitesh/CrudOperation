@@ -1,58 +1,44 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import axios from "axios";
-import ShowProduct from './ShowProduct.tsx';
-
-interface Collection {
-  collectionName: string;
-  objectCount: number;
-}
-
+import { useEffect, useState } from 'react';
+import { getCollections } from './services/api';
+import ProductList from './components/ProductList';
+import type { Collection } from './types';
 
 function App() {
-  const [cols, setCols] = useState<Collection[]>([]);
-  const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
-  const loadData = async()=>{
-    try{
-        const res= await axios.get(
-         'https://api.restful-api.dev/collections',
-          { headers: { 'x-api-key': '260c0512-b4f9-42a1-97e1-852c9c219dbf' } }
-        );
-        console.log(res.data);
-        const data: Collection[] = res.data.map((col:Collection) => ({
-          collectionName: col.collectionName,
-          objectCount: col.objectCount
-        }));
-        setCols(data);
-    }
-    catch(error){
-         console.log(error);
-    }
-  }
   useEffect(() => {
-    loadData();
-  },[]);
+    getCollections()
+      .then(setCollections)
+      .catch(() => setError('Collections does not load.'));
+  }, []);
 
   return (
-    <>
-      <h1>The Details of collection are below</h1>
+    <div className="container">
+      <header>
+        <h1>Product Manager</h1>
+      </header>
 
-      <div>
-        {cols.map((col: Collection) => (
+      {error && <p className="alert">{error}</p>}
+
+      <div className="chips">
+        {collections.map((col) => (
           <button
             key={col.collectionName}
-            onClick={() => setSelectedCollection(col.collectionName)}
-            aria-pressed={selectedCollection === col.collectionName}
+            className={`chip ${selected === col.collectionName ? 'active' : ''}`}
+            onClick={() => setSelected(col.collectionName)}
           >
             {col.collectionName}
+            <span className="badge">{col.objectCount}</span>
           </button>
         ))}
       </div>
 
-      {selectedCollection && <ShowProduct collectionName={selectedCollection} />}
-    </>
-  )
+
+      {selected && <ProductList key={selected} collection={selected} />}
+    </div>
+  );
 }
 
-export default App
+export default App;
