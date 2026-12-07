@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCollections } from './services/api';
-import ProductList from './components/ProductList';
+import ProductList from './components/ProductList.tsx';
 import type { Collection } from './types';
 
 function App() {
